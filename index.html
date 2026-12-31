@@ -121,9 +121,11 @@
   .card.suggest:hover{background:var(--blau-dunkel);box-shadow:0 18px 36px -18px rgba(59,70,104,.7)}
   .card.suggest .card-icon,.card.suggest .card-ext{color:#fff}
   .card.suggest .card-desc{color:rgba(255,255,255,.88)}
-  .suggest-cta{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:9px 16px;background:var(--braun);color:#fff;font-size:14px;font-weight:500;letter-spacing:.3px;transition:background .15s}
-  .card.suggest:hover .suggest-cta{background:var(--braun-dunkel)}
-  .suggest-cta svg{width:16px;height:16px}
+  .suggest-cta{align-self:flex-start;display:inline-flex;align-items:center;gap:12px;margin-top:22px;padding:13px 20px 13px 22px;background:var(--braun);color:#fff;border-radius:3px;font-size:16px;font-weight:500;letter-spacing:.2px;box-shadow:0 12px 26px -14px rgba(0,0,0,.6);transition:background .15s,transform .15s,box-shadow .15s}
+  .card.suggest:hover .suggest-cta{background:var(--braun-dunkel);transform:translateY(-2px);box-shadow:0 16px 30px -14px rgba(0,0,0,.65)}
+  .suggest-cta svg{width:20px;height:20px;transition:transform .15s}
+  .card.suggest:hover .suggest-cta svg,.row.suggest:hover .suggest-cta svg{transform:translateX(4px)}
+  .row.suggest:hover .suggest-cta{background:var(--braun-dunkel)}
   .suggest-wrap{margin-top:16px}
   .row.suggest{grid-template-columns:40px 1fr auto;background:var(--blau);color:#fff;border-bottom:0;margin-top:16px;padding:20px 16px}
   .row.suggest:hover{background:var(--blau-dunkel)}
@@ -325,19 +327,21 @@ const HAEUFIG_GESUCHT = ["Umzug", "Steuererklärung", "Hund", "Abfall", "Strafre
 
 /* =======================================================================
    KATEGORIEN
-   - Reihenfolge hier = Reihenfolge der Filter-Buttons
+   - Die Filter-Buttons werden automatisch alphabetisch sortiert («Alle» steht immer vorne)
    - "icon" = Standard-Icon für Einträge dieser Kategorie (siehe ICONS unten)
    ======================================================================= */
 const KATEGORIEN = {
-  einwohner:   { name: "Einwohnerdienste",        icon: "ausweis" },
-  steuern:     { name: "Steuern & Finanzen",      icon: "steuern" },
   bauen:       { name: "Bauen & Wohnen",          icon: "haus" },
-  umwelt:      { name: "Umwelt & Entsorgung",     icon: "blatt" },
-  leben:       { name: "Leben & Familie",         icon: "familie" },
-  freizeit:    { name: "Anlässe & Freizeit",      icon: "kalender" },
-  gewerbe:     { name: "Gewerbe & Bewilligungen", icon: "laden" },
+  bildung:     { name: "Bildung & Betreuung",     icon: "abschluss" },
+  einwohner:   { name: "Einwohnerdienste",        icon: "ausweis" },
+  freizeit:    { name: "Freizeit & Kultur",       icon: "kalender" },
+  soziales:    { name: "Gesundheit & Soziales",   icon: "familie" },
   mobilitaet:  { name: "Mobilität & Verkehr",     icon: "auto" },
   sicherheit:  { name: "Sicherheit & Recht",      icon: "schild" },
+  steuern:     { name: "Steuern & Finanzen",      icon: "steuern" },
+  umwelt:      { name: "Umwelt & Entsorgung",     icon: "blatt" },
+  gewerbe:     { name: "Unternehmen & Gewerbe",   icon: "laden" },
+  zivilstand:  { name: "Zivilstand",              icon: "urkunde" },
 };
 
 /* =======================================================================
@@ -351,13 +355,42 @@ const KATEGORIEN = {
      beschreibung: "Ein bis zwei kurze Sätze.",      // optional
      kategorien:   ["einwohner"],                    // ein oder mehrere Schlüssel aus KATEGORIEN
      anbieter:     "Gemeinde Wollerau",              // optional – wird als Label angezeigt
-     suchbegriffe: ["wort", "noch ein wort"],        // optional – zusätzliche Begriffe für die Suche
+     suchbegriffe: ["wort", "noch ein wort"],        // optional – zusätzliche Begriffe für die Suche (auch ...MUSIKSCHULE_FAECHER möglich)
      icon:         "umzug",                          // optional – sonst Icon der ersten Kategorie
    },
 
    Hinweis: Gross-/Kleinschreibung und Umlaute (ä/ae) spielen bei der Suche keine Rolle.
    BEISPIELDATEN: Die URLs unten sind teilweise Platzhalter und müssen ersetzt werden.
    ======================================================================= */
+/* Fächer der Musikschule Wollerau – werden bei Anmeldung, Schnupperabo und Fachwechsel
+   als Suchbegriffe verwendet. Neue Fächer einfach hier ergänzen. */
+const MUSIKSCHULE_FAECHER = [
+  // Grundlagenfächer
+  "eltern-kind-singen", "musikalische grundbildung", "mgb",
+  // Blasinstrumente
+  "blockflöte", "euphonium", "fagott", "klarinette", "oboe", "panflöte", "posaune", "querflöte", "flöte",
+  "saxophon", "sax", "trompete", "tuba", "waldhorn", "horn", "blasinstrument",
+  // Tasteninstrumente
+  "akkordeon", "handorgel", "keyboard", "klavier", "piano", "schwyzerörgeli", "örgeli", "tasteninstrument",
+  // Saiteninstrumente
+  "e-bass", "bass", "e-gitarre", "gitarre", "harfe", "kontrabass", "ukulele", "viola", "bratsche",
+  "violine", "geige", "violoncello", "cello", "saiteninstrument", "streicher",
+  // Gesang
+  "sologesang", "gesang", "gesangsunterricht", "singen",
+  // Tanz
+  "ballett", "jazz dance", "kreativer kindertanz", "kindertanz", "ladies dance 50+", "tanz", "tanzen",
+  // Theater
+  "theater", "schauspiel",
+  // Ensemble
+  "band coaching", "band", "blockflöten-ensemble", "ensemble", "chor", "chöre",
+  "gitarrenbegleit-kurs für erwachsene", "jugendblasorchester höfe", "jugendorchester ausserschwyz", "orchester",
+  "streicher-ensemble saitenhüpfer", "saitenhüpfer", "wind kids",
+  // Schlaginstrumente
+  "djembé", "trommel", "schlagzeug", "drums", "perkussion",
+  // Diverse
+  "allgemeine musiklehre", "musiktheorie", "dirigieren", "korrepetition", "musikproduktion am computer", "musikproduktion",
+];
+
 const DIENSTLEISTUNGEN = [
 
   /* ---------- Einwohnerdienste ---------- */
@@ -428,6 +461,15 @@ const DIENSTLEISTUNGEN = [
     suchbegriffe: ["kantonswechsel", "drittstaaten", "nicht eu", "k1", "migration", "aufenthaltsbewilligung", "zuzug", "ausländer"],
   },
   {
+    titel: "Amtsblatt des Kantons Schwyz",
+    url: "https://amtsblatt.sz.ch/",
+    beschreibung: "Wöchentliche offizielle Mitteilungen, öffentliche Auflagen und Beschlüsse von Kanton und Gemeinden.",
+    kategorien: ["einwohner", "bauen"],
+    anbieter: "Kanton Schwyz",
+    suchbegriffe: ["amtsblatt", "amtliche mitteilungen", "publikation", "bekanntmachung", "öffentliche auflage", "auflage", "baugesuch", "baupublikation", "beschlüsse", "konkurs"],
+    icon: "zeitung",
+  },
+  {
     titel: "Identitätskarte / Schweizerpass bestellen",
     url: "https://onlineschalter.sz.ch/Pages/Services/Detail.aspx?id=38",
     beschreibung: "Identitätskarte oder Pass beantragen und einen Termin im Passbüro vereinbaren.",
@@ -435,6 +477,95 @@ const DIENSTLEISTUNGEN = [
     anbieter: "Kanton Schwyz",
     suchbegriffe: ["id", "identitätskarte", "pass", "reisepass", "ausweis", "passbüro", "ausweisantrag", "reise"],
     icon: "ausweis",
+  },
+  {
+    titel: "Betreibungsregisterauszug bestellen",
+    url: "https://www.hoefe.ch/de/verwaltung-und-aemter/betreibungsamt/online-bestellung-betreibungsregisterauszug/",
+    beschreibung: "Auszug aus dem Betreibungsregister für natürliche oder juristische Personen, z. B. für Wohnungsbewerbungen.",
+    kategorien: ["einwohner", "gewerbe"],
+    anbieter: "Betreibungsamt Höfe",
+    suchbegriffe: ["betreibungsauszug", "betreibungsregister", "betreibung", "wohnungssuche", "wohnung", "mietwohnung", "bonität", "schulden", "auszug"],
+  },
+  {
+    titel: "Geburtsurkunde bestellen",
+    url: "https://www.freienbach.ch/onlineschalter/36602/detail",
+    beschreibung: "Amtliche Bestätigung der Geburt mit Namen, Datum und Ort.",
+    kategorien: ["zivilstand"],
+    anbieter: "Zivilstandsamt Ausserschwyz",
+    suchbegriffe: ["geburt", "geburtsschein", "geburtsurkunde", "zivilstandsamt", "zivilstandsdokument", "baby", "kind"],
+    icon: "urkunde",
+  },
+  {
+    titel: "Eheurkunde bestellen",
+    url: "https://www.freienbach.ch/onlineschalter/38103/detail",
+    beschreibung: "Amtliche Bestätigung einer Eheschliessung.",
+    kategorien: ["zivilstand"],
+    anbieter: "Zivilstandsamt Ausserschwyz",
+    suchbegriffe: ["ehe", "heirat", "hochzeit", "trauung", "heiratsurkunde", "zivilstandsamt", "zivilstandsdokument"],
+    icon: "urkunde",
+  },
+  {
+    titel: "Familienausweis bestellen",
+    url: "https://www.freienbach.ch/onlineschalter/36578/detail",
+    beschreibung: "Übersicht über Ehe oder eingetragene Partnerschaft und gemeinsame Kinder, z. B. für Behörden oder Kinderzulagen.",
+    kategorien: ["zivilstand"],
+    anbieter: "Zivilstandsamt Ausserschwyz",
+    suchbegriffe: ["familienausweis", "familie", "kinder", "ehe", "zivilstandsamt", "zivilstandsdokument", "familienbüchlein"],
+    icon: "urkunde",
+  },
+  {
+    titel: "Familienschein bestellen",
+    url: "https://www.freienbach.ch/onlineschalter/36584/detail",
+    beschreibung: "Auszug aus dem Personenstandsregister über die Familienverhältnisse, z. B. für Einbürgerung oder Erbschaft.",
+    kategorien: ["zivilstand"],
+    anbieter: "Zivilstandsamt Ausserschwyz",
+    suchbegriffe: ["familienschein", "familie", "abstammung", "erbschaft", "zivilstandsamt", "zivilstandsdokument"],
+    icon: "urkunde",
+  },
+  {
+    titel: "Heimatschein bestellen",
+    url: "https://www.freienbach.ch/onlineschalter/36587/detail",
+    beschreibung: "Ausweis über das Schweizer Bürgerrecht (Heimatort), z. B. für die Anmeldung bei der Wohngemeinde.",
+    kategorien: ["zivilstand"],
+    anbieter: "Zivilstandsamt Ausserschwyz",
+    suchbegriffe: ["heimatschein", "heimatort", "bürgerrecht", "anmeldung", "zuzug", "zivilstandsamt"],
+    icon: "urkunde",
+  },
+  {
+    titel: "Personenstandsausweis / Zivilstandsbestätigung bestellen",
+    url: "https://www.freienbach.ch/onlineschalter/36569/detail",
+    beschreibung: "Bestätigt Ihre aktuellen Personendaten und Ihren Zivilstand, z. B. ledig, verheiratet oder geschieden.",
+    kategorien: ["zivilstand"],
+    anbieter: "Zivilstandsamt Ausserschwyz",
+    suchbegriffe: ["personenstand", "zivilstand", "zivilstandsbestätigung", "ledig", "verheiratet", "geschieden", "ehefähigkeit", "zivilstandsamt"],
+    icon: "urkunde",
+  },
+  {
+    titel: "Partnerschaftsausweis bestellen",
+    url: "https://www.freienbach.ch/onlineschalter/36566/detail",
+    beschreibung: "Übersicht über eine eingetragene Partnerschaft und allfällige Kinder.",
+    kategorien: ["zivilstand"],
+    anbieter: "Zivilstandsamt Ausserschwyz",
+    suchbegriffe: ["partnerschaft", "eingetragene partnerschaft", "partnerschaftsausweis", "zivilstandsamt", "zivilstandsdokument"],
+    icon: "urkunde",
+  },
+  {
+    titel: "Partnerschaftsurkunde bestellen",
+    url: "https://www.freienbach.ch/onlineschalter/36593/detail",
+    beschreibung: "Amtliche Bestätigung der Eintragung einer Partnerschaft.",
+    kategorien: ["zivilstand"],
+    anbieter: "Zivilstandsamt Ausserschwyz",
+    suchbegriffe: ["partnerschaft", "eingetragene partnerschaft", "partnerschaftsurkunde", "zivilstandsamt", "zivilstandsdokument"],
+    icon: "urkunde",
+  },
+  {
+    titel: "Todesurkunde bestellen",
+    url: "https://www.freienbach.ch/onlineschalter/36599/detail",
+    beschreibung: "Amtliche Bestätigung eines Todesfalls, z. B. für Erbschaft, Banken oder Versicherungen.",
+    kategorien: ["zivilstand"],
+    anbieter: "Zivilstandsamt Ausserschwyz",
+    suchbegriffe: ["tod", "todesfall", "todesschein", "sterbeurkunde", "erbschaft", "bestattung", "zivilstandsamt"],
+    icon: "urkunde",
   },
   {
     titel: "Bestellung Handlungsfähigkeitszeugnis",
@@ -453,6 +584,22 @@ const DIENSTLEISTUNGEN = [
     kategorien: ["steuern"],
     anbieter: "Kanton Schwyz",
     suchbegriffe: ["efrist", "frist", "fristerstreckung", "verlängerung", "aufschub", "steuererklärung"],
+  },
+  {
+    titel: "Steuererklärungs-Software für Privatpersonen (eTax.SZ NP)",
+    url: "https://www.sz.ch/finanzdepartement/steuerverwaltung/privatpersonen/steuererklaerung/steuererklaerungs-software.html/8756-8758-8802-10332-10354-13197-13427-13517",
+    beschreibung: "Kostenlose Software zum Ausfüllen der Steuererklärung, als Online-Version oder zum Herunterladen.",
+    kategorien: ["steuern"],
+    anbieter: "Kanton Schwyz",
+    suchbegriffe: ["etax", "steuererklärung", "steuersoftware", "steuern ausfüllen", "online", "privatpersonen", "einreichen"],
+  },
+  {
+    titel: "Steuererklärungs-Software für Unternehmen (eTax.schwyz JP)",
+    url: "https://www.sz.ch/finanzdepartement/steuerverwaltung/unternehmen/steuererklaerung/steuererklaerung.html/8756-8758-8802-10332-10354-13198-13199-13508",
+    beschreibung: "Kostenlose Anwendung für die Steuererklärung von juristischen Personen sowie Kollektiv- und Kommanditgesellschaften.",
+    kategorien: ["steuern", "gewerbe"],
+    anbieter: "Kanton Schwyz",
+    suchbegriffe: ["etax", "etax jp", "steuererklärung", "unternehmen", "firma", "ag", "gmbh", "juristische person", "kollektivgesellschaft", "kommanditgesellschaft"],
   },
   {
     titel: "Anpassung provisorische Steuerrechnung",
@@ -573,6 +720,33 @@ const DIENSTLEISTUNGEN = [
     icon: "blitz",
   },
   {
+    titel: "Grundbuchauszug bestellen",
+    url: "https://pool.notare-schwyz.ch/Formulare/Grundbuchauszug",
+    beschreibung: "Auszug aus dem Grundbuch zu einem Grundstück bestellen, z. B. zu Eigentum, Dienstbarkeiten oder Grundpfandrechten.",
+    kategorien: ["bauen"],
+    anbieter: "Notariat und Grundbuchamt Höfe",
+    suchbegriffe: ["grundbuch", "grundbuchauszug", "grundstück", "parzelle", "eigentum", "liegenschaft", "immobilie", "dienstbarkeit", "hypothek", "notar", "notariat"],
+    icon: "urkunde",
+  },
+  {
+    titel: "WebGIS Kanton Schwyz",
+    url: "https://map.geo.sz.ch/",
+    beschreibung: "Interaktive Karten des Kantons Schwyz, z. B. zu Grundstücken und Parzellen, Zonenplänen, Naturgefahren oder Luftbildern.",
+    kategorien: ["bauen", "umwelt"],
+    anbieter: "Kanton Schwyz",
+    suchbegriffe: ["webgis", "gis", "geoportal", "online-karten", "karte", "landkarte", "map", "parzelle", "grundstück", "parzellennummer", "zonenplan", "nutzungsplan", "bauzone", "gefahrenkarte", "naturgefahren", "luftbild", "orthofoto", "vermessung", "kataster", "öreb"],
+    icon: "karte",
+  },
+  {
+    titel: "Baugesuch einreichen (eBau)",
+    url: "https://ebau-sz.ch/",
+    beschreibung: "Baugesuche und weitere Gesuche elektronisch einreichen und verwalten. Vorerst sind zusätzlich zwei unterschriebene Papierdossiers nötig.",
+    kategorien: ["bauen"],
+    anbieter: "Kanton Schwyz",
+    suchbegriffe: ["ebau", "baugesuch", "baubewilligung", "baueingabe", "bauen", "neubau", "umbau", "anbau", "renovation", "solaranlage", "photovoltaik", "wärmepumpe", "baupläne", "bauvorhaben"],
+    icon: "haus",
+  },
+  {
     titel: "Gesuch um Wasseranschluss",
     url: "https://korporation-wollerau.ch/verwaltung/formulare",
     beschreibung: "Bauwasser- oder definitiven Wasseranschluss für Neubau, Anbau oder Umbau beantragen.",
@@ -590,6 +764,15 @@ const DIENSTLEISTUNGEN = [
     kategorien: ["umwelt"],
     anbieter: "Gemeinde Wollerau",
     suchbegriffe: ["abfall", "kehricht", "müll", "abfallkarte", "wiegepresscontainer", "entsorgung", "guthaben", "aufladen", "sammelstelle"],
+  },
+  {
+    titel: "Abfallkalender und Entsorgung",
+    url: "https://www.wollerau.ch/recycling-und-entsorgung",
+    beschreibung: "Sammeldaten, Sammelstellen und Informationen zu Recycling und Entsorgung in Wollerau.",
+    kategorien: ["umwelt"],
+    anbieter: "Gemeinde Wollerau",
+    suchbegriffe: ["abfall", "abfallkalender", "kehricht", "müll", "abfuhr", "sammeltag", "grüngut", "altpapier", "papier", "karton", "glas", "alu", "metall", "sammelstelle", "fürti", "recycling", "entsorgung"],
+    icon: "kalender",
   },
   {
     titel: "Antrag Höfner Fonds zur Förderung erneuerbarer Energien",
@@ -615,7 +798,7 @@ const DIENSTLEISTUNGEN = [
     titel: "Hund anmelden",
     url: "https://onlineschalter.sz.ch/Pages/Services/Detail.aspx?id=45",
     beschreibung: "Neuen Hund registrieren und Hundemarke beziehen.",
-    kategorien: ["leben"],
+    kategorien: ["einwohner"],
     anbieter: "Gemeinde Wollerau",
     suchbegriffe: ["hundesteuer", "hundemarke", "welpe", "amicus", "haustier"],
     icon: "pfote",
@@ -624,7 +807,7 @@ const DIENSTLEISTUNGEN = [
     titel: "Hund abmelden",
     url: "https://onlineschalter.sz.ch/Pages/Services/Detail.aspx?id=44",
     beschreibung: "Hund bei Wegzug, Abgabe oder Tod abmelden.",
-    kategorien: ["leben"],
+    kategorien: ["einwohner"],
     anbieter: "Gemeinde Wollerau",
     suchbegriffe: ["hundesteuer", "hund verstorben", "hund abgeben", "haustier", "amicus"],
     icon: "pfote",
@@ -633,24 +816,67 @@ const DIENSTLEISTUNGEN = [
     titel: "Als Ersthundehalter/-in registrieren",
     url: "https://onlineschalter.sz.ch/Pages/Services/Detail.aspx?id=40",
     beschreibung: "Wer zum ersten Mal einen Hund hält, meldet sich bei der Gemeinde an und wird in der nationalen Hundedatenbank AMICUS erfasst.",
-    kategorien: ["leben"],
+    kategorien: ["einwohner"],
     anbieter: "Gemeinde Wollerau",
     suchbegriffe: ["hund", "hundehalter", "amicus", "erster hund", "personen-id", "hundedatenbank", "welpe"],
     icon: "pfote",
   },
   {
+    titel: "Prämienrechner Krankenkasse (Priminfo)",
+    url: "https://www.priminfo.admin.ch/de/praemien",
+    beschreibung: "Offizieller Rechner des Bundesamts für Gesundheit: Krankenkassenprämien vergleichen und eine passende Krankenkasse finden.",
+    kategorien: ["soziales"],
+    anbieter: "Bundesamt für Gesundheit BAG",
+    suchbegriffe: ["krankenkasse", "prämie", "prämienrechner", "priminfo", "krankenversicherung", "grundversicherung", "franchise", "krankenkasse wechseln", "vergleich"],
+  },
+  {
+    titel: "Prämienverbilligung (IPV) beantragen",
+    url: "https://www.sva-sz.ch/dienstleistungen/pr%C3%A4mienverbilligung-ipv",
+    beschreibung: "Kantonalen Beitrag an die Krankenkassenprämien beantragen. Die Verbilligung wird direkt an die Krankenkasse bezahlt und von der Prämienrechnung abgezogen.",
+    kategorien: ["soziales"],
+    anbieter: "SVA Schwyz",
+    suchbegriffe: ["ipv", "ipvdigital", "prämienverbilligung", "krankenkasse", "krankenkassenprämie", "verbilligung", "prämie", "unterstützung", "ausgleichskasse"],
+  },
+  {
+    titel: "Berufsberatung und Lehrstellen (berufsberatung.ch)",
+    url: "https://www.berufsberatung.ch/",
+    beschreibung: "Infos zu Berufswahl, Lehrstellensuche, Studium und Laufbahn – für Jugendliche und Erwachsene.",
+    kategorien: ["bildung"],
+    anbieter: "SDBB im Auftrag der Kantone",
+    suchbegriffe: ["berufsberatung", "lehrstelle", "lehre", "berufswahl", "schnupperlehre", "schnupperlehrstelle", "beruf", "bewerbung", "studium", "matura", "laufbahn", "weiterbildung", "efz", "biz", "lohn", "jugendliche"],
+    icon: "abschluss",
+  },
+  {
     titel: "Rückerstattung Hebammen-Wartgeld",
     url: "https://kommunal.onlineschalter.sz.ch/workflow-forms/448/93d88863-980a-41c0-9faa-54ac0ff4a35d",
     beschreibung: "Eltern mit Wohnsitz in Wollerau erhalten das Wartgeld der Hebamme von CHF 120.00 zurück.",
-    kategorien: ["leben"],
+    kategorien: ["soziales"],
     anbieter: "Gemeinde Wollerau",
     suchbegriffe: ["hebamme", "wartgeld", "pikett", "geburt", "baby", "wochenbett", "eltern", "rückerstattung"],
+  },
+  {
+    titel: "Kinderbetreuung Wollerau: Anmeldung Krippe",
+    url: "https://res.cloudinary.com/eigengrau-ch/image/upload/v1796305483/Betreuungsvertrag_Kinderkrippe_glh2dm.pdf",
+    beschreibung: "Betreuungsvertrag für die Anmeldung Ihres Kindes in der Kinderkrippe der Kinderbetreuung Wollerau.",
+    kategorien: ["bildung"],
+    anbieter: "Gemeinde Wollerau",
+    suchbegriffe: ["krippe", "kinderkrippe", "kita", "kindertagesstätte", "baby", "kleinkind", "betreuungsvertrag", "kinderbetreuung", "tagesbetreuung", "fremdbetreuung", "anmeldung"],
+    icon: "familie",
+  },
+  {
+    titel: "Kinderbetreuung Wollerau: Anmeldung Hort",
+    url: "https://res.cloudinary.com/eigengrau-ch/image/upload/v1796305483/Betreuungsvertrag_Hort_h2bclv.pdf",
+    beschreibung: "Betreuungsvertrag für die Anmeldung Ihres Schulkindes im Hort der Kinderbetreuung Wollerau.",
+    kategorien: ["bildung"],
+    anbieter: "Gemeinde Wollerau",
+    suchbegriffe: ["hort", "schulergänzende betreuung", "tagesstruktur", "mittagstisch", "nachmittagsbetreuung", "schulkind", "betreuungsvertrag", "kinderbetreuung", "anmeldung"],
+    icon: "familie",
   },
   {
     titel: "Kinderbetreuungsbeiträge beantragen",
     url: "https://onlineschalter.sz.ch/Pages/Services/Detail.aspx?id=51",
     beschreibung: "Beiträge an die Kosten der familienergänzenden Kinderbetreuung beantragen.",
-    kategorien: ["leben"],
+    kategorien: ["bildung", "soziales"],
     anbieter: "kiBon",
     suchbegriffe: ["kibon", "kita", "krippe", "tagesmutter", "tagesfamilie", "kinderbetreuung", "betreuungsgutschein", "hort", "beitrag", "familie"],
   },
@@ -658,16 +884,16 @@ const DIENSTLEISTUNGEN = [
     titel: "Unterstützungsantrag Solidaritäts- und Vereinsbeiträge",
     url: "https://kommunal.onlineschalter.sz.ch/workflow-forms/448/afda2bec-ea61-4456-a714-631f525affbd",
     beschreibung: "Beitrag der Gemeinde an Vereine oder an solidarische und gemeinnützige Projekte beantragen.",
-    kategorien: ["leben", "freizeit"],
+    kategorien: ["freizeit", "soziales"],
     anbieter: "Gemeinde Wollerau",
     suchbegriffe: ["unterstützungsgesuch", "vereinsbeitrag", "solidaritätsbeitrag", "spende", "sponsoring", "beitrag", "verein", "gemeinnützig"],
-    icon: "mail",
+    icon: "herzhand",
   },
   {
     titel: "Bestätigung zum Sozialhilfebezug bestellen",
     url: "https://onlineschalter.sz.ch/Pages/Services/Detail.aspx?id=41",
     beschreibung: "Nachweis, ob und wann Sie Sozialhilfe bezogen haben, z. B. für Einbürgerung, Aufenthaltsbewilligung oder Wohnungssuche.",
-    kategorien: ["leben"],
+    kategorien: ["soziales"],
     anbieter: "Gemeinde Wollerau",
     suchbegriffe: ["sozialhilfe", "bestätigung", "nachweis", "einbürgerung", "wohnungssuche", "aufenthaltsbewilligung", "familiennachzug"],
   },
@@ -710,7 +936,7 @@ const DIENSTLEISTUNGEN = [
     titel: "Beitrag aus dem Lotteriefonds beantragen",
     url: "https://onlineschalter.sz.ch/Pages/Services/Detail.aspx?id=53",
     beschreibung: "Unterstützung für gemeinnützige Projekte in Sport, Kultur und Sozialem aus den Reingewinnen von Swisslos.",
-    kategorien: ["freizeit", "leben"],
+    kategorien: ["freizeit", "soziales"],
     anbieter: "Kanton Schwyz",
     suchbegriffe: ["lotteriefonds", "swisslos", "beitrag", "projekt", "kultur", "sport", "verein", "gemeinnützig", "förderung", "sponsoring"],
   },
@@ -722,6 +948,15 @@ const DIENSTLEISTUNGEN = [
     anbieter: "Gemeinde Wollerau",
     suchbegriffe: ["raum mieten", "saal", "turnhalle", "mehrzweckhalle", "sitzungszimmer", "raum buchen", "reservieren", "2reserve", "lokal mieten"],
     icon: "schluessel",
+  },
+  {
+    titel: "Vereinsverzeichnis Wollerau",
+    url: "https://vereinsverzeichnis.ch/vereine-kanton/vereine-sz/category/schwyzhoefewollerau",
+    beschreibung: "Übersicht der Vereine in und um Wollerau – von Sport und Musik über Brauchtum und Kultur bis zu Eltern-, Frauen- und Jugendgruppen.",
+    kategorien: ["freizeit"],
+    anbieter: "Vereinsverzeichnis.ch",
+    suchbegriffe: ["verein", "vereine", "vereinsverzeichnis", "vereinsliste", "club", "klub", "sportverein", "fussball", "handball", "badminton", "karate", "musikverein", "chor", "guggenmusik", "fasnacht", "jugendtreff", "elternverein", "frauenverein", "senioren", "partei", "hobby", "mitmachen"],
+    icon: "familie",
   },
   {
     titel: "Sportbus beantragen",
@@ -736,13 +971,85 @@ const DIENSTLEISTUNGEN = [
     titel: "Katalog der Kantonsbibliothek durchsuchen",
     url: "https://onlineschalter.sz.ch/Pages/Services/Detail.aspx?id=36",
     beschreibung: "Medien der Kantonsbibliothek Schwyz online suchen.",
-    kategorien: ["freizeit"],
+    kategorien: ["bildung", "freizeit"],
     anbieter: "Kanton Schwyz",
     suchbegriffe: ["bibliothek", "bücher", "buch", "ausleihen", "medien", "katalog", "lesen"],
     icon: "buch",
   },
 
   /* ---------- Gewerbe & Bewilligungen ---------- */
+  {
+    titel: "Musikschule Wollerau: Anmeldung",
+    url: "https://wollerau.pupil.schule/public_form/musikschule.php",
+    beschreibung: "Für Kurse in Musik, Tanz und Theater anmelden – vom Instrument wie Klavier, Gitarre oder Schwyzerörgeli bis zu Gesang und Theater, für alle Altersstufen.",
+    kategorien: ["bildung", "freizeit"],
+    anbieter: "Gemeinde Wollerau",
+    suchbegriffe: ["musikschule", "musikunterricht", "unterricht", "instrument", "kurs", "kinder", "erwachsene", "anmelden", "anmeldung", ...MUSIKSCHULE_FAECHER],
+    icon: "musik",
+  },
+  {
+    titel: "Musikschule Wollerau: Abmeldung",
+    url: "https://wollerau.pupil.schule/public_form/anmeldung.php?form=7d653060-d8a8-40e3-9390-9b9628ec5651",
+    beschreibung: "Vom Unterricht an der Musikschule Wollerau abmelden.",
+    kategorien: ["bildung", "freizeit"],
+    anbieter: "Gemeinde Wollerau",
+    suchbegriffe: ["musikschule", "musikunterricht", "unterricht", "instrument", "kurs", "abmelden", "abmeldung", "kündigen", "austritt"],
+    icon: "musik",
+  },
+  {
+    titel: "Musikschule Wollerau: Fachwechsel",
+    url: "https://wollerau.pupil.schule/public_form/anmeldung.php?form=5f8d4dba-fe67-406d-aaee-b4c8e645f3f4",
+    beschreibung: "Wechsel zu einem anderen Instrument oder Fach an der Musikschule beantragen.",
+    kategorien: ["bildung", "freizeit"],
+    anbieter: "Gemeinde Wollerau",
+    suchbegriffe: ["musikschule", "musikunterricht", "unterricht", "instrument", "fachwechsel", "wechseln", "anderes instrument", ...MUSIKSCHULE_FAECHER],
+    icon: "musik",
+  },
+  {
+    titel: "Musikschule Wollerau: Änderung der Lektionsdauer",
+    url: "https://wollerau.pupil.schule/public_form/anmeldung.php?form=a1cb78f8-5899-46d7-94bd-f586d76fe0fe",
+    beschreibung: "Längere oder kürzere Lektionen für den Unterricht an der Musikschule beantragen.",
+    kategorien: ["bildung", "freizeit"],
+    anbieter: "Gemeinde Wollerau",
+    suchbegriffe: ["musikschule", "musikunterricht", "unterricht", "instrument", "lektionsdauer", "lektion", "minuten", "unterrichtszeit", "ändern"],
+    icon: "musik",
+  },
+  {
+    titel: "Musikschule Wollerau: Schnupperabo",
+    url: "https://wollerau.pupil.schule/public_form/anmeldung.php?form=c334cf83-a849-407e-8aee-75a4b7c4ede7",
+    beschreibung: "Ein Instrument oder Fach mit einem Schnupperabo kennenlernen.",
+    kategorien: ["bildung", "freizeit"],
+    anbieter: "Gemeinde Wollerau",
+    suchbegriffe: ["musikschule", "musikunterricht", "unterricht", "instrument", "kurs", "schnupperabo", "schnuppern", "ausprobieren", "probelektion", ...MUSIKSCHULE_FAECHER],
+    icon: "musik",
+  },
+  {
+    titel: "EasyGov.swiss – Online-Schalter für Unternehmen",
+    url: "https://www.easygov.swiss/easygov/#/",
+    beschreibung: "Firma gründen und Bewilligungs-, Antrags- und Meldeverfahren der Behörden elektronisch an einem Ort erledigen.",
+    kategorien: ["gewerbe"],
+    anbieter: "Bund (SECO)",
+    suchbegriffe: ["easygov", "firmengründung", "firma gründen", "unternehmen", "startup", "selbständig", "handelsregister", "anmeldung", "mwst", "ahv", "bewilligung"],
+    icon: "firma",
+  },
+  {
+    titel: "Handelsregister Kanton Schwyz – Firmensuche",
+    url: "https://sz.chregister.ch/cr-portal/suche/suche.xhtml",
+    beschreibung: "Publizierte Daten aller Firmen im Kanton Schwyz einsehen, z. B. Rechtsform, Zweck und eingetragene Personen. Online-Auszüge sind unverbindlich; beglaubigte Auszüge können bestellt werden.",
+    kategorien: ["gewerbe"],
+    anbieter: "Kanton Schwyz",
+    suchbegriffe: ["handelsregister", "handelsregisterauszug", "hr-auszug", "firma", "firmensuche", "unternehmen", "uid", "ag", "gmbh", "einzelfirma", "verein", "zeichnungsberechtigt", "beglaubigt"],
+    icon: "firma",
+  },
+  {
+    titel: "Zefix – Zentraler Firmenindex",
+    url: "https://www.zefix.ch/de/search/entity/welcome",
+    beschreibung: "Schweizweit nach Firmen im Handelsregister suchen, nach Name, UID, Sitz oder Rechtsform – auch nach gelöschten Firmen.",
+    kategorien: ["gewerbe"],
+    anbieter: "Bund (Zefix)",
+    suchbegriffe: ["zefix", "firmenindex", "handelsregister", "firmensuche", "uid", "unternehmen", "schweiz", "shab", "rechtsform", "gelöschte firma"],
+    icon: "firma",
+  },
   {
     titel: "Gesuch Gastwirtschaftsbewilligung",
     url: "https://kommunal.onlineschalter.sz.ch/workflow-forms/448/331a4205-f575-46e6-96f9-67af579d45c3",
@@ -847,6 +1154,15 @@ const DIENSTLEISTUNGEN = [
   },
 
   /* ---------- Sicherheit & Recht ---------- */
+  {
+    titel: "Rechtssammlung der Gemeinde Wollerau",
+    url: "https://www.wollerau.ch/rechtssammlung",
+    beschreibung: "Alle gültigen Reglemente, Tarifordnungen und Richtlinien der Gemeinde, z. B. Bau-, Abfall- oder Parkplatzreglement.",
+    kategorien: ["sicherheit", "einwohner"],
+    anbieter: "Gemeinde Wollerau",
+    suchbegriffe: ["rechtssammlung", "reglement", "verordnung", "richtlinie", "tarifordnung", "gebühren", "tarif", "gebührentarif", "baureglement", "abfallreglement", "abwasserreglement", "parkplatzreglement", "langzeitparkieren", "reklamereglement", "feuerwehrreglement", "feuerwehrersatzabgabe", "personalreglement", "kommunikationsreglement", "friedhof", "bestattung", "friedhofsreglement", "hundesteuer", "einbürgerung", "gastgewerbe", "musikschulreglement", "agb musikschule", "vermietungsreglement", "wohnbaugenossenschaft", "wegrodel", "organigramm", "delegationsregister", "pflichtenheft", "leitsätze", "legislaturziele", "gemeindeeigene anlagen"],
+    icon: "paragraf",
+  },
   {
     titel: "Strafregisterauszug bestellen",
     url: "https://www.e-service.admin.ch/crex/cms/content/strafregister/strafregister_de",
@@ -957,6 +1273,14 @@ const ICONS = {
   pfote:     '<ellipse cx="8.5" cy="13.5" rx="2.3" ry="2.8"/><ellipse cx="13.5" cy="8.5" rx="2.3" ry="2.8"/><ellipse cx="19.5" cy="8.5" rx="2.3" ry="2.8"/><ellipse cx="24" cy="13.5" rx="2.3" ry="2.8"/><path d="M10 24c0-4.4 2.8-7.5 6.2-7.5s6.3 3.1 6.3 7.5c0 2.6-2 3.8-3.7 3.2-1.1-.4-1.6-.9-2.6-.9s-1.5.5-2.6.9C11.9 27.8 10 26.6 10 24z"/>',
   vorschlag: '<rect x="3.5" y="8.5" width="21" height="15" rx="1.5"/><path d="m4 9.5 10.5 7.5L25 9.5"/><circle cx="24.5" cy="22.5" r="5" fill="#3b4668"/><path d="M24.5 20v5M22 22.5h5"/>',
   bagger:    '<rect x="2.5" y="23" width="17" height="5" rx="2.5"/><circle cx="5.5" cy="25.5" r="1"/><circle cx="16.5" cy="25.5" r="1"/><path d="M4 23v-5.5h14V23"/><path d="M9.5 17.5v-6.5h5.5l1.5 6.5"/><path d="M11.3 12.8h3.1l.8 3h-3.9z"/><path d="M17 15.5 22.5 6.5l5.5 8"/><path d="M26.3 13.5h3.7l-.6 4.2c-.15 1-1 1.6-2 1.4l-2.6-.6z"/>',
+  firma:     '<path d="M6.5 28.5v-23h13v23"/><path d="M19.5 12.5h6v16"/><path d="M4 28.5h24"/><path d="M10 9.5h2M14 9.5h2M10 13.5h2M14 13.5h2M10 17.5h2M14 17.5h2M22.5 16.5h0.01M22.5 20.5h0.01M22.5 24.5h0.01"/><path d="M11.5 28.5V23h3v5.5"/>',
+  zeitung:   '<path d="M5.5 6.5h17v19a2.5 2.5 0 0 0 2.5 2.5H8a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M22.5 11.5h4v14a2.5 2.5 0 0 1-2.5 2.5"/><path d="M9 11h10M9 15h10M9 19h10M9 23h6"/>',
+  urkunde:   '<path d="M20.5 3.5h-13v22h8"/><path d="M20.5 3.5l4 4V18"/><path d="M11 9.5h9M11 13.5h9M11 17.5h5"/><circle cx="22" cy="22.5" r="3.5"/><path d="m20.2 25.5-1 3.5 2.8-1.4 2.8 1.4-1-3.5"/>',
+  musik:     '<path d="M12 23.5V7.5l13-3v16"/><path d="M12 11.5l13-3"/><circle cx="8.5" cy="23.5" r="3.5"/><circle cx="21.5" cy="20.5" r="3.5"/>',
+  karte:     '<path d="M4 8.5l7.5-3 9 3 7.5-3v18l-7.5 3-9-3-7.5 3z"/><path d="M11.5 5.5v18M20.5 8.5v18"/>',
+  abschluss: '<path d="M2.5 12.5 16 6.5l13.5 6-13.5 6z"/><path d="M8 15.5v6c2 2 5 3 8 3s6-1 8-3v-6"/><path d="M29.5 12.5v7"/>',
+  paragraf:  '<path d="M20 8c-.6-2.2-2.2-3.5-4.2-3.5-2.4 0-4.1 1.5-4.1 3.5 0 4.6 8.8 3.9 8.8 9 0 1.7-1.1 3-2.8 3.6"/><path d="M12 24c.6 2.2 2.2 3.5 4.2 3.5 2.4 0 4.1-1.5 4.1-3.5 0-4.6-8.8-3.9-8.8-9 0-1.7 1.1-3 2.8-3.6"/>',
+  herzhand:  '<path d="M16 6.5c-1.6-3-7-2.8-7 1.2 0 3.2 3.8 5.5 7 7.8 3.2-2.3 7-4.6 7-7.8 0-4-5.4-4.2-7-1.2z"/><path d="M3 20.5h4.5l5-2.2h5a2.2 2.2 0 0 1 0 4.4H13"/><path d="M17.5 22.7l7.5-3.6a2.2 2.2 0 0 1 2.2 3.7l-8.7 5.7H3"/>',
   blitz:     '<path d="M18.5 3.5 7.5 18H15l-1.5 10.5L24.5 14H17z"/>',
   buch:      '<path d="M16 8.5C13 6.5 8.5 6 4.5 6.5v18c4-.5 8.5 0 11.5 2 3-2 7.5-2.5 11.5-2v-18c-4-.5-8.5 0-11.5 2z"/><path d="M16 8.5v18"/>',
   flamme:    '<path d="M16 28.5c-5 0-8.5-3.5-8.5-8 0-5 4-7.5 5-12 2.5 2 3 4.5 3 6.5 1-1 2-2.5 2-4.5 3.5 2.5 7 6 7 10 0 4.5-3.5 8-8.5 8z"/><path d="M16 28.5c-2 0-3.5-1.5-3.5-3.5 0-2.5 2-3.5 3.5-6 1.5 2.5 3.5 3.5 3.5 6 0 2-1.5 3.5-3.5 3.5z"/>',
@@ -1031,7 +1355,7 @@ const EXT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
   }
 
   function renderChips(counts) {
-    const entries = [["alle", "Alle"], ...Object.entries(KATEGORIEN).map(([k, v]) => [k, v.name])];
+    const entries = [["alle", "Alle"], ...Object.entries(KATEGORIEN).map(([k, v]) => [k, v.name]).sort((x, y) => x[1].localeCompare(y[1], "de"))];
     els.chips.innerHTML = entries.map(([k, name]) => {
       const c = counts[k] || 0;
       const on = state.kat === k;
